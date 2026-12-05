@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowLeft,
   Diamond,
@@ -84,7 +85,12 @@ export function GraphCurveEditor({
   };
 
   return (
-    <div className="bg-[#0d0f1a] border-t border-white/[0.08] flex h-[230px] select-none relative">
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.18 }}
+      className="bg-[#0d0f1a] border-t border-white/[0.08] flex h-[230px] select-none relative"
+    >
       {/* Left Rail (Video 00:42) */}
       <div className="w-12 shrink-0 border-r border-white/[0.08] flex flex-col items-center justify-around py-1.5 bg-[#0e101c]">
         <button
@@ -286,105 +292,174 @@ export function GraphCurveEditor({
       </div>
 
       {/* Motion Modal (Video 00:45) */}
-      {motionModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setMotionModalOpen(false);
-          }}
-        >
-          <div className="w-full max-w-sm rounded-3xl bg-[#181920] border border-white/10 p-5 space-y-4">
-            <div>
-              <h3 className="text-xl font-bold text-white">Motion</h3>
-              <p className="text-xs text-slate-400 mt-1">
-                Happens after the keyframes, without adding any.
-              </p>
-            </div>
+      <AnimatePresence>
+        {motionModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setMotionModalOpen(false);
+            }}
+          >
+            <motion.div
+              initial={{ scale: 0.92, opacity: 0, y: 12 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              transition={{ type: 'spring', damping: 26, stiffness: 360 }}
+              className="w-full max-w-sm rounded-3xl bg-[#181920] border border-white/10 p-5 space-y-4"
+            >
+              <div>
+                <h3 className="text-xl font-bold text-white">Motion</h3>
+                <p className="text-xs text-slate-400 mt-1">
+                  Happens after the keyframes, without adding any.
+                </p>
+              </div>
 
-            <div className="flex flex-wrap gap-2">
-              {POST_MOTIONS.map((m) => (
+              <div className="flex flex-wrap gap-2">
+                {POST_MOTIONS.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => onChangePostMotion(m.id)}
+                    className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors cursor-pointer ${
+                      postMotion === m.id
+                        ? 'bg-[#00f076] text-[#051a0f]'
+                        : 'bg-[#262833] text-slate-200 hover:bg-[#313442]'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex justify-end">
                 <button
-                  key={m.id}
                   type="button"
-                  onClick={() => onChangePostMotion(m.id)}
-                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors cursor-pointer ${
-                    postMotion === m.id
-                      ? 'bg-[#00f076] text-[#051a0f]'
-                      : 'bg-[#262833] text-slate-200 hover:bg-[#313442]'
-                  }`}
+                  onClick={() => setMotionModalOpen(false)}
+                  className="px-4 py-2 text-sm font-bold text-[#00f076] cursor-pointer"
                 >
-                  {m.label}
+                  Done
                 </button>
-              ))}
-            </div>
-
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => setMotionModalOpen(false)}
-                className="px-4 py-2 text-sm font-bold text-[#00f076] cursor-pointer"
-              >
-                Done
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Curve Options Context Menu (Video 00:49) */}
-      {curveMenuOpen && (
-        <div className="absolute left-14 bottom-2 z-40 w-56 py-1.5 rounded-2xl bg-[#1f2026] border border-white/10 shadow-2xl">
-          <button
-            type="button"
-            onClick={() => {
-              onChangeBezier([0.25, 0.25, 0.75, 0.75]);
-              setCurveMenuOpen(false);
-              onToast('Curve reset to linear');
-            }}
-            className="w-full px-4 py-2 text-left text-xs text-white hover:bg-white/10 flex items-center gap-2.5 cursor-pointer"
+      <AnimatePresence>
+        {curveMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.94, y: 8 }}
+            transition={{ duration: 0.14 }}
+            className="absolute left-14 bottom-2 z-40 w-60 py-1.5 rounded-2xl bg-[#1f2026] border border-white/10 shadow-2xl"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
-            <span>Reset to Default</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setCopiedCurve(bezier);
-              setCurveMenuOpen(false);
-              onToast('Curve copied');
-            }}
-            className="w-full px-4 py-2 text-left text-xs text-white hover:bg-white/10 flex items-center gap-2.5 cursor-pointer"
-          >
-            <Copy className="w-3.5 h-3.5 text-slate-400" />
-            <span>Copy Curve</span>
-          </button>
-          <button
-            type="button"
-            disabled={!copiedCurve}
-            onClick={() => {
-              if (copiedCurve) onChangeBezier(copiedCurve);
-              setCurveMenuOpen(false);
-            }}
-            className={`w-full px-4 py-2 text-left text-xs flex items-center gap-2.5 cursor-pointer ${
-              copiedCurve ? 'text-white hover:bg-white/10' : 'text-slate-500'
-            }`}
-          >
-            <ClipboardPaste className="w-3.5 h-3.5" />
-            <span>Paste Curve</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              onChangeBezier([0.22, 1.25, 0.36, 1.0]);
-              setCurveMenuOpen(false);
-              onToast('Overshoot curve enabled');
-            }}
-            className="w-full px-4 py-2 text-left text-xs text-white hover:bg-white/10 cursor-pointer"
-          >
-            Enable Overshoot
-          </button>
-        </div>
-      )}
-    </div>
+            <button
+              type="button"
+              onClick={() => {
+                onChangeBezier([0.25, 0.25, 0.75, 0.75]);
+                setCurveMenuOpen(false);
+                onToast('Curve reset to Default');
+              }}
+              className="w-full px-4 py-2 text-left text-xs text-white hover:bg-white/10 flex items-center gap-2.5 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
+              <span>Reset to Default</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCopiedCurve(bezier);
+                setCurveMenuOpen(false);
+                onToast('Curve copied');
+              }}
+              className="w-full px-4 py-2 text-left text-xs text-white hover:bg-white/10 flex items-center gap-2.5 cursor-pointer"
+            >
+              <Copy className="w-3.5 h-3.5 text-slate-400" />
+              <span>Copy Curve</span>
+            </button>
+            <button
+              type="button"
+              disabled={!copiedCurve}
+              onClick={() => {
+                if (copiedCurve) onChangeBezier(copiedCurve);
+                setCurveMenuOpen(false);
+              }}
+              className={`w-full px-4 py-2 text-left text-xs flex items-center gap-2.5 cursor-pointer ${
+                copiedCurve ? 'text-white hover:bg-white/10' : 'text-slate-500'
+              }`}
+            >
+              <ClipboardPaste className="w-3.5 h-3.5" />
+              <span>Paste Curve</span>
+            </button>
+            <button
+              type="button"
+              disabled={!copiedCurve}
+              onClick={() => {
+                if (copiedCurve) {
+                  onChangeBezier(copiedCurve);
+                  onToast('Pasted curve to all keyframes');
+                }
+                setCurveMenuOpen(false);
+              }}
+              className={`w-full px-4 py-2 text-left text-xs flex items-center gap-2.5 cursor-pointer ${
+                copiedCurve ? 'text-white hover:bg-white/10' : 'text-slate-500'
+              }`}
+            >
+              <ClipboardPaste className="w-3.5 h-3.5" />
+              <span>Paste Curve to All Keyframes</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onChangeBezier([0.1, 0.55, 0.35, 1.0]);
+                setCurveMenuOpen(false);
+                onToast('Matched previous keyframe curve');
+              }}
+              className="w-full px-4 py-2 text-left text-xs text-white hover:bg-white/10 cursor-pointer"
+            >
+              Same as Previous Keyframe
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onChangeBezier([0.65, 0.0, 0.9, 0.45]);
+                setCurveMenuOpen(false);
+                onToast('Matched next keyframe curve');
+              }}
+              className="w-full px-4 py-2 text-left text-xs text-white hover:bg-white/10 cursor-pointer"
+            >
+              Same as Next Keyframe
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCurveMenuOpen(false);
+                onToast('Curved motion path enabled');
+              }}
+              className="w-full px-4 py-2 text-left text-xs text-white hover:bg-white/10 cursor-pointer"
+            >
+              Enable Curved Path
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onChangeBezier([0.22, 1.25, 0.36, 1.0]);
+                setCurveMenuOpen(false);
+                onToast('Overshoot curve enabled');
+              }}
+              className="w-full px-4 py-2 text-left text-xs text-white hover:bg-white/10 cursor-pointer"
+            >
+              Enable Overshoot
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 }

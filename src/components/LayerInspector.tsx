@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Gauge,
   Volume2,
@@ -23,6 +24,7 @@ import {
   Plus,
   Check,
   Wand2,
+  MoreHorizontal,
 } from 'lucide-react';
 import { BlendModeKey, EasingKind, Keyframe, Layer, PostMotionKind } from '../types/editor';
 import { EffectsBrowserModal } from './EffectsBrowserModal';
@@ -58,45 +60,51 @@ interface LayerInspectorProps {
 
 const BLEND_GROUPS: Array<{
   title: string;
-  modes: Array<{ key: BlendModeKey; label: string; filterPreview: string }>;
+  modes: Array<{ id: string; key: BlendModeKey; label: string; filterPreview: string }>;
 }> = [
   {
     title: 'Darken',
     modes: [
-      { key: 'multiply', label: 'Multiply', filterPreview: 'brightness(0.75) contrast(1.2)' },
-      { key: 'darken', label: 'Darken', filterPreview: 'brightness(0.85)' },
-      { key: 'color-burn', label: 'Color Burn', filterPreview: 'contrast(1.45) saturate(1.3)' },
+      { id: 'multiply', key: 'multiply', label: 'Multiply', filterPreview: 'brightness(0.74) contrast(1.2)' },
+      { id: 'darken', key: 'darken', label: 'Darken', filterPreview: 'brightness(0.84)' },
+      { id: 'darker-color', key: 'darken', label: 'Darker Color', filterPreview: 'brightness(0.68) saturate(1.15)' },
+      { id: 'color-burn', key: 'color-burn', label: 'Color Burn', filterPreview: 'contrast(1.45) saturate(1.35)' },
+      { id: 'linear-burn', key: 'multiply', label: 'Linear Burn', filterPreview: 'brightness(0.62) contrast(1.35)' },
     ],
   },
   {
     title: 'Lighten',
     modes: [
-      { key: 'screen', label: 'Screen', filterPreview: 'brightness(1.25) contrast(0.95)' },
-      { key: 'lighten', label: 'Lighten', filterPreview: 'brightness(1.18)' },
-      { key: 'color-dodge', label: 'Color Dodge', filterPreview: 'brightness(1.35) saturate(1.4)' },
+      { id: 'screen', key: 'screen', label: 'Screen', filterPreview: 'brightness(1.26) contrast(0.95)' },
+      { id: 'lighten', key: 'lighten', label: 'Lighten', filterPreview: 'brightness(1.18)' },
+      { id: 'lighter-color', key: 'lighten', label: 'Lighter Color', filterPreview: 'brightness(1.32)' },
+      { id: 'color-dodge', key: 'color-dodge', label: 'Color Dodge', filterPreview: 'brightness(1.38) saturate(1.4)' },
+      { id: 'linear-dodge', key: 'screen', label: 'Linear Dodge', filterPreview: 'brightness(1.48) contrast(1.1)' },
     ],
   },
   {
     title: 'Contrast',
     modes: [
-      { key: 'overlay', label: 'Overlay', filterPreview: 'contrast(1.35) saturate(1.2)' },
-      { key: 'soft-light', label: 'Soft Light', filterPreview: 'contrast(1.15)' },
-      { key: 'hard-light', label: 'Hard Light', filterPreview: 'contrast(1.5) brightness(1.05)' },
+      { id: 'overlay', key: 'overlay', label: 'Overlay', filterPreview: 'contrast(1.35) saturate(1.2)' },
+      { id: 'soft-light', key: 'soft-light', label: 'Soft Light', filterPreview: 'contrast(1.16)' },
+      { id: 'hard-light', key: 'hard-light', label: 'Hard Light', filterPreview: 'contrast(1.52) brightness(1.05)' },
+      { id: 'soft-overlay', key: 'soft-light', label: 'Soft Overlay', filterPreview: 'contrast(1.25) saturate(1.1)' },
+      { id: 'vivid-light', key: 'hard-light', label: 'Vivid Light', filterPreview: 'contrast(1.65) saturate(1.45)' },
     ],
   },
   {
     title: 'Difference',
     modes: [
-      { key: 'difference', label: 'Difference', filterPreview: 'invert(0.85) hue-rotate(90deg)' },
-      { key: 'exclusion', label: 'Exclusion', filterPreview: 'invert(0.55) contrast(0.9)' },
+      { id: 'difference', key: 'difference', label: 'Difference', filterPreview: 'invert(0.85) hue-rotate(90deg)' },
+      { id: 'exclusion', key: 'exclusion', label: 'Exclusion', filterPreview: 'invert(0.55) contrast(0.9)' },
     ],
   },
   {
     title: 'Color',
     modes: [
-      { key: 'hue', label: 'Hue', filterPreview: 'hue-rotate(60deg)' },
-      { key: 'saturation', label: 'Saturation', filterPreview: 'saturate(1.8)' },
-      { key: 'color', label: 'Color', filterPreview: 'saturate(1.4) contrast(1.05)' },
+      { id: 'hue', key: 'hue', label: 'Hue', filterPreview: 'hue-rotate(60deg)' },
+      { id: 'saturation', key: 'saturation', label: 'Saturation', filterPreview: 'saturate(1.8)' },
+      { id: 'color', key: 'color', label: 'Color', filterPreview: 'saturate(1.4) contrast(1.05)' },
     ],
   },
 ];
@@ -114,8 +122,10 @@ export function LayerInspector({
   onToast,
 }: LayerInspectorProps) {
   const [expandedBlendGroup, setExpandedBlendGroup] = useState<string | null>(null);
+  const [selectedBlendLabel, setSelectedBlendLabel] = useState<string>('Normal');
   const [transformMode, setTransformMode] = useState<'move' | 'rotate' | 'scale' | 'skew'>('move');
   const [effectsBrowserOpen, setEffectsBrowserOpen] = useState(false);
+  const [effectsMenuOpen, setEffectsMenuOpen] = useState(false);
   const [previousSection, setPreviousSection] = useState<InspectorSection>('transform');
   const replaceInputRef = useRef<HTMLInputElement>(null);
   const movePadDrag = useRef<{ active: boolean; startX: number; startY: number; ox: number; oy: number } | null>(null);
@@ -163,7 +173,13 @@ export function LayerInspector({
     const isText = layer.type === 'text';
 
     return (
-      <div className="bg-[#0d0f1a] border-t border-white/[0.08] px-3 pt-2.5 pb-3 space-y-2.5 select-none">
+      <motion.div
+        key="grid"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.16 }}
+        className="bg-[#0d0f1a] border-t border-white/[0.08] px-3 pt-2.5 pb-3 space-y-2.5 select-none"
+      >
         <input
           ref={replaceInputRef}
           type="file"
@@ -229,7 +245,6 @@ export function LayerInspector({
         </div>
 
         {isText ? (
-          /* Video 00:26 Text Layer 3x2 Action Grid */
           <>
             <div className="grid grid-cols-3 gap-2">
               <button
@@ -302,7 +317,6 @@ export function LayerInspector({
             </div>
           </>
         ) : (
-          /* Non-text layer grid (Screenshot 2) */
           <>
             <div className="grid grid-cols-3 gap-2">
               <button
@@ -397,14 +411,20 @@ export function LayerInspector({
             </div>
           </>
         )}
-      </div>
+      </motion.div>
     );
   }
 
   // Video 00:31 Effects Chain Panel
   if (activeSection === 'effects') {
     return (
-      <div className="bg-[#0d0f1a] border-t border-white/[0.08] flex flex-col h-[230px] select-none">
+      <motion.div
+        key="effects"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.16 }}
+        className="bg-[#0d0f1a] border-t border-white/[0.08] flex flex-col h-[230px] select-none relative"
+      >
         <div className="px-3 py-2.5 flex items-center justify-between border-b border-white/[0.06] shrink-0">
           <div className="flex items-center gap-2.5">
             <button
@@ -504,6 +524,32 @@ export function LayerInspector({
           )}
         </div>
 
+        {/* Bottom-left ••• effects menu button matching video 00:31 */}
+        <button
+          type="button"
+          onClick={() => setEffectsMenuOpen((m) => !m)}
+          aria-label="Effects options"
+          className="absolute left-3 bottom-3 w-8 h-8 rounded-full bg-[#1a1d2d] hover:bg-[#252a40] flex items-center justify-center text-slate-300 cursor-pointer"
+        >
+          <MoreHorizontal className="w-4 h-4" />
+        </button>
+
+        {effectsMenuOpen && (
+          <div className="absolute left-3 bottom-12 z-40 w-44 py-1.5 rounded-xl bg-[#1f2026] border border-white/10 shadow-2xl">
+            <button
+              type="button"
+              onClick={() => {
+                onUpdateLayer({ effects: [] });
+                setEffectsMenuOpen(false);
+                onToast('Cleared all effects');
+              }}
+              className="w-full px-3.5 py-2 text-left text-xs text-rose-400 hover:bg-white/10 cursor-pointer"
+            >
+              Clear all effects
+            </button>
+          </div>
+        )}
+
         <EffectsBrowserModal
           open={effectsBrowserOpen}
           onClose={() => setEffectsBrowserOpen(false)}
@@ -517,14 +563,21 @@ export function LayerInspector({
             onToast(`Added ${name}`);
           }}
         />
-      </div>
+      </motion.div>
     );
   }
 
-  // Video 00:55-00:56 Color, stroke & font
+  // Video 00:55-00:56 Color, stroke & font (with ◇+ keyframe button per row)
   if (activeSection === 'text') {
+    const colorHex = (layer.color || '#ffffff').toUpperCase();
     return (
-      <div className="bg-[#0d0f1a] border-t border-white/[0.08] flex flex-col h-[230px] select-none">
+      <motion.div
+        key="text"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.16 }}
+        className="bg-[#0d0f1a] border-t border-white/[0.08] flex flex-col h-[230px] select-none"
+      >
         <div className="px-3 py-2 flex items-center justify-between border-b border-white/[0.06] shrink-0">
           <div className="flex items-center gap-2">
             <button
@@ -541,8 +594,8 @@ export function LayerInspector({
           </span>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
-          {/* Color Swatch Row */}
+        <div className="flex-1 overflow-y-auto p-3 space-y-2">
+          {/* Color Row with #FFFFFFFF & ◇+ */}
           <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#161928]">
             <span className="text-xs font-semibold text-white">Color</span>
             <div className="flex items-center gap-2">
@@ -551,12 +604,22 @@ export function LayerInspector({
                   key={c}
                   type="button"
                   onClick={() => onUpdateLayer({ color: c })}
-                  className={`w-6 h-6 rounded-md border cursor-pointer ${
+                  className={`w-5 h-5 rounded border cursor-pointer ${
                     layer.color === c ? 'border-[#00f076] scale-110' : 'border-white/20'
                   }`}
                   style={{ backgroundColor: c }}
                 />
               ))}
+              <span className="text-[11px] font-mono-tabular text-slate-400 ml-1">
+                {colorHex}FF
+              </span>
+              <button
+                type="button"
+                onClick={() => onToggleKeyframe('opacity', layer.opacity, 'ease-out')}
+                className="p-1 text-slate-300 hover:text-[#00f076] cursor-pointer"
+              >
+                <Diamond className="w-3.5 h-3.5" />
+              </button>
             </div>
           </div>
 
@@ -571,8 +634,24 @@ export function LayerInspector({
             />
           </label>
 
-          {/* Size Green Slider */}
+          {/* Outline Thickness */}
           <div className="p-2.5 rounded-xl bg-[#161928] flex items-center gap-3">
+            <span className="text-xs text-slate-300 w-24 shrink-0">Outline</span>
+            <input
+              type="range"
+              min={0}
+              max={20}
+              value={layer.borderWidth || 0}
+              onChange={(e) => onUpdateLayer({ borderWidth: Number(e.target.value) }, false)}
+              className="flex-1 accent-[#00f076]"
+            />
+            <span className="text-xs font-mono-tabular text-white w-9 text-right">
+              {(layer.borderWidth || 0).toFixed(2)}
+            </span>
+          </div>
+
+          {/* Size Green Slider + ◇+ */}
+          <div className="p-2.5 rounded-xl bg-[#161928] flex items-center gap-2.5">
             <span className="text-xs text-slate-300 w-24 shrink-0">Size</span>
             <input
               type="range"
@@ -582,13 +661,20 @@ export function LayerInspector({
               onChange={(e) => onUpdateLayer({ fontSize: Number(e.target.value) }, false)}
               className="flex-1 accent-[#00f076]"
             />
-            <span className="text-xs font-mono-tabular text-white w-9 text-right">
+            <span className="text-xs font-mono-tabular text-white w-8 text-right">
               {layer.fontSize || 96}
             </span>
+            <button
+              type="button"
+              onClick={() => onToggleKeyframe('fontSize', layer.fontSize || 96, 'ease-out')}
+              className="p-1 text-slate-300 hover:text-[#00f076] cursor-pointer"
+            >
+              <Diamond className="w-3.5 h-3.5" />
+            </button>
           </div>
 
-          {/* Letter Spacing */}
-          <div className="p-2.5 rounded-xl bg-[#161928] flex items-center gap-3">
+          {/* Letter Spacing + ◇+ */}
+          <div className="p-2.5 rounded-xl bg-[#161928] flex items-center gap-2.5">
             <span className="text-xs text-slate-300 w-24 shrink-0">Letter spacing</span>
             <input
               type="range"
@@ -602,10 +688,17 @@ export function LayerInspector({
             <span className="text-xs font-mono-tabular text-white w-9 text-right">
               {(layer.letterSpacing ?? 0).toFixed(2)}
             </span>
+            <button
+              type="button"
+              onClick={() => onToggleKeyframe('x', layer.x, 'ease-out')}
+              className="p-1 text-slate-300 hover:text-[#00f076] cursor-pointer"
+            >
+              <Diamond className="w-3.5 h-3.5" />
+            </button>
           </div>
 
-          {/* Line Spacing */}
-          <div className="p-2.5 rounded-xl bg-[#161928] flex items-center gap-3">
+          {/* Line Spacing + ◇+ */}
+          <div className="p-2.5 rounded-xl bg-[#161928] flex items-center gap-2.5">
             <span className="text-xs text-slate-300 w-24 shrink-0">Line spacing</span>
             <input
               type="range"
@@ -619,13 +712,20 @@ export function LayerInspector({
             <span className="text-xs font-mono-tabular text-white w-9 text-right">
               {(layer.lineSpacing ?? 1.15).toFixed(2)}
             </span>
+            <button
+              type="button"
+              onClick={() => onToggleKeyframe('y', layer.y, 'ease-out')}
+              className="p-1 text-slate-300 hover:text-[#00f076] cursor-pointer"
+            >
+              <Diamond className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
-  // Standard Left-Rail Sub-panels (Transform, Opacity & Blending, Animate, Border, Speed, Volume, AE Text)
+  // Standard Left-Rail Sub-panels
   const activeKeyProp: Keyframe['property'] =
     activeSection === 'opacity'
       ? 'opacity'
@@ -649,7 +749,13 @@ export function LayerInspector({
   const isKeyed = hasKeyframeAtNow(activeKeyProp);
 
   return (
-    <div className="bg-[#0d0f1a] border-t border-white/[0.08] flex h-[230px] select-none">
+    <motion.div
+      key={activeSection}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.16 }}
+      className="bg-[#0d0f1a] border-t border-white/[0.08] flex h-[230px] select-none"
+    >
       {/* Left Vertical Rail */}
       <div className="w-14 shrink-0 border-r border-white/[0.08] flex flex-col items-center justify-around py-2 bg-[#0e101c]">
         <button
@@ -695,7 +801,6 @@ export function LayerInspector({
 
       {/* Right Content */}
       <div className="flex-1 overflow-y-auto p-3 space-y-2.5 min-w-0">
-        {/* Video 00:58-01:05 Opacity & Blending with Visual Thumbnail Cards */}
         {activeSection === 'opacity' && (
           <>
             <div className="flex items-center gap-3">
@@ -719,15 +824,17 @@ export function LayerInspector({
               </div>
             </div>
 
-            {/* Normal Row */}
             <button
               type="button"
-              onClick={() => onUpdateLayer({ blendMode: 'normal' })}
+              onClick={() => {
+                setSelectedBlendLabel('Normal');
+                onUpdateLayer({ blendMode: 'normal' });
+              }}
               className="w-full px-4 py-3 rounded-xl bg-[#161928] flex items-center justify-between cursor-pointer"
             >
               <span className="text-sm font-semibold text-white">Normal</span>
               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00f076]">
-                <span>Normal</span>
+                <span>{selectedBlendLabel}</span>
                 {layer.blendMode === 'normal' && (
                   <span className="w-4 h-4 rounded-full bg-[#00f076] text-[#051a0f] flex items-center justify-center">
                     <Check className="w-3 h-3" strokeWidth={3} />
@@ -736,7 +843,6 @@ export function LayerInspector({
               </span>
             </button>
 
-            {/* Expandable Blend Mode Groups with Visual Preview Cards */}
             <div className="space-y-2">
               {BLEND_GROUPS.map((group) => {
                 const isOpen = expandedBlendGroup === group.title;
@@ -754,41 +860,52 @@ export function LayerInspector({
                       )}
                       <span>{group.title}</span>
                     </button>
-                    {isOpen && (
-                      <div className="px-3 pb-3 flex gap-2.5 overflow-x-auto">
-                        {group.modes.map((m) => {
-                          const selected = layer.blendMode === m.key;
-                          return (
-                            <button
-                              key={m.key}
-                              type="button"
-                              onClick={() => onUpdateLayer({ blendMode: m.key })}
-                              className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group"
-                            >
-                              <div
-                                className={`w-16 h-12 rounded-xl overflow-hidden border-2 transition-all ${
-                                  selected ? 'border-[#00f076]' : 'border-white/10'
-                                }`}
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.15 }}
+                          className="px-3 pb-3 flex gap-2.5 overflow-x-auto"
+                        >
+                          {group.modes.map((m) => {
+                            const selected = selectedBlendLabel === m.label;
+                            return (
+                              <button
+                                key={m.id}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedBlendLabel(m.label);
+                                  onUpdateLayer({ blendMode: m.key });
+                                }}
+                                className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group"
                               >
                                 <div
-                                  className="w-full h-full bg-gradient-to-br from-[#c084fc] via-[#60a5fa] to-[#f472b6] relative"
-                                  style={{ filter: m.filterPreview }}
+                                  className={`w-16 h-12 rounded-xl overflow-hidden border-2 transition-all ${
+                                    selected ? 'border-[#00f076]' : 'border-white/10'
+                                  }`}
                                 >
-                                  <div className="absolute bottom-0 inset-x-0 h-5 bg-[#1e1b4b]/80 rounded-t-full" />
+                                  <div
+                                    className="w-full h-full bg-gradient-to-br from-[#c084fc] via-[#60a5fa] to-[#f472b6] relative"
+                                    style={{ filter: m.filterPreview }}
+                                  >
+                                    <div className="absolute bottom-0 inset-x-0 h-5 bg-[#1e1b4b]/80 rounded-t-full" />
+                                  </div>
                                 </div>
-                              </div>
-                              <span
-                                className={`text-[11px] font-semibold whitespace-nowrap ${
-                                  selected ? 'text-[#00f076]' : 'text-slate-300'
-                                }`}
-                              >
-                                {m.label}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
+                                <span
+                                  className={`text-[11px] font-semibold whitespace-nowrap ${
+                                    selected ? 'text-[#00f076]' : 'text-slate-300'
+                                  }`}
+                                >
+                                  {m.label}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 );
               })}
@@ -796,11 +913,9 @@ export function LayerInspector({
           </>
         )}
 
-        {/* Video 00:37-00:41 Move & Transform with Touch Pad + Rotation Dial + Right Mode Rail */}
         {activeSection === 'transform' && (
           <div className="flex h-full gap-2">
             <div className="flex-1 flex flex-col justify-between min-w-0">
-              {/* Top X | Y | Z Numeric Readout */}
               <div className="grid grid-cols-3 gap-2 text-center bg-[#121522] rounded-xl py-1.5 px-2 border border-white/[0.05]">
                 <div>
                   <div className="text-xs font-mono-tabular font-bold text-white">
@@ -940,7 +1055,6 @@ export function LayerInspector({
               )}
             </div>
 
-            {/* Right Vertical 4-Tab Rail (Video 00:37) */}
             <div className="w-11 shrink-0 flex flex-col items-center justify-between py-1 bg-[#121522] rounded-xl border border-white/[0.06]">
               <button
                 type="button"
@@ -1148,6 +1262,6 @@ export function LayerInspector({
           </div>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }

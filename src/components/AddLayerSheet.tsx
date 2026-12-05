@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Image as ImageIcon,
   Music,
@@ -36,9 +37,9 @@ const AUDIO_TRACKS = [
   { id: 'a-1', name: 'LEGACY', artist: 'Nova Beats', dur: 6, bars: [45, 80, 55, 95, 70, 88, 40, 92, 65, 78] },
   { id: 'a-2', name: 'Straight Up', artist: 'Phonk Lab', dur: 5, bars: [60, 90, 40, 85, 95, 50, 75, 88, 42, 70] },
   { id: 'a-3', name: 'XYZ', artist: 'Synthwave', dur: 7, bars: [35, 70, 90, 65, 80, 95, 55, 60, 85, 50] },
-  { id: 'a-4', name: 'Safar (Slowed)', artist: 'Ambient', dur: 8, bars: [50, 62, 74, 88, 66, 52, 78, 92, 60, 48] },
-  { id: 'a-5', name: 'Midnight Drift', artist: '808 Bass', dur: 6, bars: [85, 95, 70, 60, 90, 85, 50, 75, 88, 65] },
-  { id: 'a-6', name: 'The Aura Slowed', artist: 'VFX SFX', dur: 4, bars: [40, 55, 80, 95, 72, 68, 84, 58, 45, 70] },
+  { id: 'a-4', name: 'Safar ...ed (:', artist: 'Ambient', dur: 8, bars: [50, 62, 74, 88, 66, 52, 78, 92, 60, 48] },
+  { id: 'a-5', name: '2026 ...رسى', artist: '808 Bass', dur: 6, bars: [85, 95, 70, 60, 90, 85, 50, 75, 88, 65] },
+  { id: 'a-6', name: 'The Au...Slowed', artist: 'VFX SFX', dur: 4, bars: [40, 55, 80, 95, 72, 68, 84, 58, 45, 70] },
 ];
 
 export function AddLayerSheet({
@@ -56,8 +57,6 @@ export function AddLayerSheet({
   const [isRecording, setIsRecording] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const audioInputRef = useRef<HTMLInputElement>(null);
-
-  if (!open) return null;
 
   const samples = getSampleMediaAssets();
   const visibleSamples =
@@ -149,16 +148,28 @@ export function AddLayerSheet({
     }`;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="w-full max-w-2xl bg-[#101820] rounded-t-3xl border-t border-white/10 shadow-2xl overflow-hidden flex h-[340px]">
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/45"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+        >
+          <motion.div
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{ type: 'spring', damping: 30, stiffness: 360 }}
+            className="w-full max-w-2xl bg-[#101820] rounded-t-3xl border-t border-white/10 shadow-2xl overflow-hidden flex h-[345px]"
+          >
         {/* Left Main Area */}
         <div className="flex-1 flex flex-col min-w-0">
-          {/* Top Tabs: Media, Audio, Shape, Element */}
+          {/* Top Tabs */}
           <div className="grid grid-cols-4 border-b border-white/[0.08] bg-[#0e2022]/60 shrink-0">
             <button type="button" onClick={() => setTab('media')} className={tabClass(tab === 'media')}>
               <ImageIcon className="w-5 h-5" />
@@ -179,7 +190,13 @@ export function AddLayerSheet({
           </div>
 
           {/* Tab Body */}
-          <div className="flex-1 overflow-y-auto p-3">
+          <motion.div
+            key={tab}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.16 }}
+            className="flex-1 overflow-y-auto p-3"
+          >
             {tab === 'media' && (
               <div className="flex gap-3 h-full">
                 <div className="w-16 shrink-0 flex flex-col gap-3">
@@ -260,7 +277,6 @@ export function AddLayerSheet({
               </div>
             )}
 
-            {/* Video 00:01-00:03 Audio Tab Layout */}
             {tab === 'audio' && (
               <div className="space-y-3">
                 <input
@@ -271,7 +287,6 @@ export function AddLayerSheet({
                   onChange={handleAudioUpload}
                 />
 
-                {/* Search Song or Artist */}
                 <div className="relative">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
@@ -283,7 +298,6 @@ export function AddLayerSheet({
                   />
                 </div>
 
-                {/* Left Record/All + Horizontal 2-row Waveform Cards */}
                 <div className="flex gap-3">
                   <div className="w-16 shrink-0 flex flex-col items-center gap-3">
                     <button
@@ -331,43 +345,45 @@ export function AddLayerSheet({
                     </button>
                   </div>
 
-                  <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {filteredAudio.map((track) => (
-                      <button
-                        key={track.id}
-                        type="button"
-                        onClick={() => {
-                          onAddLayer(
-                            makeBaseLayer({
-                              name: track.name,
-                              type: 'audio',
-                              duration: track.dur,
-                            })
-                          );
-                          onClose();
-                        }}
-                        className="rounded-xl bg-[#151b2b] hover:bg-[#1b2338] border border-white/[0.06] overflow-hidden text-left cursor-pointer group"
-                      >
-                        <div className="h-11 bg-[#0a291b] px-2 flex items-center justify-between gap-0.5">
-                          {track.bars.map((h, i) => (
-                            <span
-                              key={i}
-                              className="w-1 rounded-full bg-[#00f076] group-hover:bg-[#4ade80] transition-all"
-                              style={{ height: `${h}%` }}
-                            />
-                          ))}
-                        </div>
-                        <div className="px-2 py-1.5">
-                          <div className="text-[11px] font-bold text-white truncate">{track.name}</div>
-                        </div>
-                      </button>
-                    ))}
+                  {/* Horizontal 2-Row Scrollable Audio Cards (Video 00:02-00:03) */}
+                  <div className="flex-1 overflow-x-auto pb-1">
+                    <div className="grid grid-rows-2 grid-flow-col auto-cols-[120px] gap-2">
+                      {filteredAudio.map((track) => (
+                        <button
+                          key={track.id}
+                          type="button"
+                          onClick={() => {
+                            onAddLayer(
+                              makeBaseLayer({
+                                name: track.name,
+                                type: 'audio',
+                                duration: track.dur,
+                              })
+                            );
+                            onClose();
+                          }}
+                          className="rounded-xl bg-[#151b2b] hover:bg-[#1b2338] border border-white/[0.06] overflow-hidden text-left cursor-pointer group"
+                        >
+                          <div className="h-11 bg-[#0a291b] px-2 flex items-center justify-between gap-0.5">
+                            {track.bars.map((h, i) => (
+                              <span
+                                key={i}
+                                className="w-1 rounded-full bg-[#00f076] group-hover:bg-[#4ade80] transition-all"
+                                style={{ height: `${h}%` }}
+                              />
+                            ))}
+                          </div>
+                          <div className="px-2 py-1.5">
+                            <div className="text-[11px] font-bold text-white truncate">{track.name}</div>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* Video 00:06-00:07 Shape Tab Layout */}
             {tab === 'shape' && (
               <div className="grid grid-cols-3 gap-2.5">
                 {[
@@ -501,10 +517,10 @@ export function AddLayerSheet({
                 </button>
               </div>
             )}
-          </div>
+          </motion.div>
         </div>
 
-        {/* Right Vertical Rail: Text, Draw, Adjustment, Null, Close */}
+        {/* Right Vertical Rail */}
         <div className="w-[88px] shrink-0 bg-[#0d191e] border-l border-white/[0.08] flex flex-col items-center justify-between py-2">
           <button
             type="button"
@@ -593,7 +609,9 @@ export function AddLayerSheet({
             <X className="w-5 h-5" />
           </button>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

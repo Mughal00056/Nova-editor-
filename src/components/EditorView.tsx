@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowLeft,
   Diamond,
@@ -590,9 +591,17 @@ export function EditorView({
 
   return (
     <div className="fixed inset-0 z-40 bg-[#0b0c12] flex flex-col overflow-hidden select-none">
-      {/* Inline Top Text Editor Bar (Video 00:10-00:18) */}
+      {/* Inline Top Text Editor Bar (Video 00:10-00:18) vs Normal Studio Header */}
+      <AnimatePresence mode="wait" initial={false}>
       {inlineTextEdit && selectedLayer?.type === 'text' ? (
-        <header className="bg-[#10121e] border-b border-white/[0.08] px-3 py-2 space-y-2 shrink-0 relative z-40">
+        <motion.header
+          key="inline-text-header"
+          initial={{ opacity: 0, y: -12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }}
+          transition={{ duration: 0.18 }}
+          className="bg-[#10121e] border-b border-white/[0.08] px-3 py-2 space-y-2 shrink-0 relative z-40"
+        >
           <div className="flex items-center gap-2">
             <input
               type="text"
@@ -689,61 +698,84 @@ export function EditorView({
             />
 
             {/* Font Picker Popover (Video 00:14) */}
-            {fontPickerOpen && (
-              <div className="absolute left-0 top-11 z-50 w-72 rounded-2xl bg-[#1a1d24] border border-white/10 shadow-2xl p-3 space-y-2.5">
-                <div className="flex items-center gap-2 text-[11px] text-amber-300/90">
-                  <Star className="w-3.5 h-3.5 shrink-0" />
-                  <span>No favorites yet — tap the ★ on a font in &quot;See all fonts&quot;</span>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    updateSelectedLayer({ fontFamily: 'Montserrat' });
-                    setFontPickerOpen(false);
-                  }}
-                  className="w-full p-2.5 rounded-xl bg-[#133b2b] border border-[#00f076]/40 flex items-center gap-3 text-left cursor-pointer"
+            <AnimatePresence>
+              {fontPickerOpen && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.94, y: -6 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.94, y: -6 }}
+                  transition={{ duration: 0.14 }}
+                  className="absolute left-0 top-11 z-50 w-72 rounded-2xl bg-[#1a1d24] border border-white/10 shadow-2xl p-3 space-y-2.5 origin-top-left"
                 >
-                  <span className="text-base font-extrabold text-white">Abc</span>
-                  <span className="text-xs font-semibold text-white">Montserrat Bold</span>
-                </button>
-
-                {showAllFonts && (
-                  <div className="space-y-1 max-h-40 overflow-y-auto">
-                    {AVAILABLE_FONTS.map((f) => (
-                      <button
-                        key={f.name}
-                        type="button"
-                        onClick={() => {
-                          updateSelectedLayer({ fontFamily: f.name });
-                          setFontPickerOpen(false);
-                        }}
-                        className="w-full px-3 py-2 rounded-lg hover:bg-white/10 text-left text-xs text-white flex items-center justify-between cursor-pointer"
-                      >
-                        <span style={{ fontFamily: f.name }}>{f.label}</span>
-                        {selectedLayer.fontFamily === f.name && (
-                          <Check className="w-3.5 h-3.5 text-[#00f076]" />
-                        )}
-                      </button>
-                    ))}
+                  <div className="flex items-center gap-2 text-[11px] text-amber-300/90">
+                    <Star className="w-3.5 h-3.5 shrink-0" />
+                    <span>No favorites yet — tap the ★ on a font in &quot;See all fonts&quot;</span>
                   </div>
-                )}
 
-                <button
-                  type="button"
-                  onClick={() => setShowAllFonts((s) => !s)}
-                  className="w-full py-2 rounded-xl bg-[#242836] hover:bg-[#2d3242] text-xs font-semibold text-white flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <LayoutGrid className="w-3.5 h-3.5 text-[#00f076]" />
-                  <span>{showAllFonts ? 'Hide all fonts' : 'See all fonts'}</span>
-                </button>
-              </div>
-            )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      updateSelectedLayer({ fontFamily: 'Montserrat' });
+                      setFontPickerOpen(false);
+                    }}
+                    className="w-full p-2.5 rounded-xl bg-[#133b2b] border border-[#00f076]/40 flex items-center gap-3 text-left cursor-pointer"
+                  >
+                    <span className="text-base font-extrabold text-white">Abc</span>
+                    <span className="text-xs font-semibold text-white">Montserrat Bold</span>
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {showAllFonts && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.16 }}
+                        className="space-y-1 max-h-40 overflow-y-auto overflow-x-hidden"
+                      >
+                        {AVAILABLE_FONTS.map((f) => (
+                          <button
+                            key={f.name}
+                            type="button"
+                            onClick={() => {
+                              updateSelectedLayer({ fontFamily: f.name });
+                              setFontPickerOpen(false);
+                            }}
+                            className="w-full px-3 py-2 rounded-lg hover:bg-white/10 text-left text-xs text-white flex items-center justify-between cursor-pointer"
+                          >
+                            <span style={{ fontFamily: f.name }}>{f.label}</span>
+                            {selectedLayer.fontFamily === f.name && (
+                              <Check className="w-3.5 h-3.5 text-[#00f076]" />
+                            )}
+                          </button>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowAllFonts((s) => !s)}
+                    className="w-full py-2 rounded-xl bg-[#242836] hover:bg-[#2d3242] text-xs font-semibold text-white flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <LayoutGrid className="w-3.5 h-3.5 text-[#00f076]" />
+                    <span>{showAllFonts ? 'Hide all fonts' : 'See all fonts'}</span>
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
-        </header>
+        </motion.header>
       ) : (
         /* Normal Studio Header */
-        <header className="h-14 px-3 bg-[#10121e] border-b border-white/[0.06] flex items-center justify-between gap-2 shrink-0 relative z-40">
+        <motion.header
+          key="normal-studio-header"
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.16 }}
+          className="h-14 px-3 bg-[#10121e] border-b border-white/[0.06] flex items-center justify-between gap-2 shrink-0 relative z-40"
+        >
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
@@ -821,75 +853,83 @@ export function EditorView({
                   </button>
 
                   {/* Video 00:23 Layer Actions Dropdown */}
-                  {layerMenuOpen && (
-                    <div className="absolute right-0 top-12 z-50 w-56 py-2 rounded-2xl bg-[#1f2026] border border-white/10 shadow-2xl">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setLayerMenuOpen(false);
-                          onToast(`Selected ${project.layers.length} layers`);
-                        }}
-                        className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
+                  <AnimatePresence>
+                    {layerMenuOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.94, y: -6 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.94, y: -6 }}
+                        transition={{ duration: 0.14 }}
+                        className="absolute right-0 top-12 z-50 w-56 py-2 rounded-2xl bg-[#1f2026] border border-white/10 shadow-2xl origin-top-right"
                       >
-                        <Layers className="w-4 h-4 text-slate-300" />
-                        <span>Select all layers</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setLayerMenuOpen(false);
-                          handleDuplicateSelected();
-                        }}
-                        className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
-                      >
-                        <CopyPlus className="w-4 h-4 text-slate-300" />
-                        <span>Duplicate Layer</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCopiedLayer(selectedLayer);
-                          setLayerMenuOpen(false);
-                          onToast('Copied layer & style');
-                        }}
-                        className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
-                      >
-                        <Copy className="w-4 h-4 text-slate-300" />
-                        <span>Copy Layer (including style)</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={!copiedLayer}
-                        onClick={() => {
-                          if (copiedLayer) {
-                            handleAddLayer({
-                              ...copiedLayer,
-                              id: `layer-${Date.now()}`,
-                              startTime: Number(playheadTime.toFixed(2)),
-                            });
-                          }
-                          setLayerMenuOpen(false);
-                        }}
-                        className={`w-full px-4 py-2.5 text-left text-xs flex items-center gap-3 cursor-pointer ${
-                          copiedLayer ? 'text-white hover:bg-white/10' : 'text-slate-500'
-                        }`}
-                      >
-                        <ClipboardPaste className="w-4 h-4" />
-                        <span>Paste {copiedLayer ? '1 Layer' : '0 Layers'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          updateSelectedLayer({ locked: !selectedLayer.locked });
-                          setLayerMenuOpen(false);
-                        }}
-                        className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
-                      >
-                        <Lock className="w-4 h-4 text-slate-300" />
-                        <span>{selectedLayer.locked ? 'Unlock layer' : 'Lock layer'}</span>
-                      </button>
-                    </div>
-                  )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLayerMenuOpen(false);
+                            onToast(`Selected ${project.layers.length} layers`);
+                          }}
+                          className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
+                        >
+                          <Layers className="w-4 h-4 text-slate-300" />
+                          <span>Select all layers</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLayerMenuOpen(false);
+                            handleDuplicateSelected();
+                          }}
+                          className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
+                        >
+                          <CopyPlus className="w-4 h-4 text-slate-300" />
+                          <span>Duplicate Layer</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCopiedLayer(selectedLayer);
+                            setLayerMenuOpen(false);
+                            onToast('Copied layer & style');
+                          }}
+                          className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
+                        >
+                          <Copy className="w-4 h-4 text-slate-300" />
+                          <span>Copy Layer (including style)</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!copiedLayer}
+                          onClick={() => {
+                            if (copiedLayer) {
+                              handleAddLayer({
+                                ...copiedLayer,
+                                id: `layer-${Date.now()}`,
+                                startTime: Number(playheadTime.toFixed(2)),
+                              });
+                            }
+                            setLayerMenuOpen(false);
+                          }}
+                          className={`w-full px-4 py-2.5 text-left text-xs flex items-center gap-3 cursor-pointer ${
+                            copiedLayer ? 'text-white hover:bg-white/10' : 'text-slate-500'
+                          }`}
+                        >
+                          <ClipboardPaste className="w-4 h-4" />
+                          <span>Paste {copiedLayer ? '1 Layer' : '0 Layers'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateSelectedLayer({ locked: !selectedLayer.locked });
+                            setLayerMenuOpen(false);
+                          }}
+                          className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
+                        >
+                          <Lock className="w-4 h-4 text-slate-300" />
+                          <span>{selectedLayer.locked ? 'Unlock layer' : 'Lock layer'}</span>
+                        </button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 <button
@@ -923,134 +963,143 @@ export function EditorView({
               </button>
 
               {/* Video 00:27 Full Teal Dots Project Menu */}
-              {topDotsOpen && (
-                <div className="absolute right-0 top-12 z-50 w-64 py-2 rounded-2xl bg-[#1f2026] border border-white/10 shadow-2xl max-h-[75dvh] overflow-y-auto">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTopDotsOpen(false);
-                      onOpenProjectSettings();
-                    }}
-                    className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
+              <AnimatePresence>
+                {topDotsOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.94, y: -6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.94, y: -6 }}
+                    transition={{ duration: 0.14 }}
+                    className="absolute right-0 top-12 z-50 w-64 py-2 rounded-2xl bg-[#1f2026] border border-white/10 shadow-2xl max-h-[75dvh] overflow-y-auto origin-top-right"
                   >
-                    <Settings className="w-4 h-4 text-slate-300" />
-                    <span>Composition settings</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTopDotsOpen(false);
-                      onToast('Project share link copied to clipboard');
-                    }}
-                    className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
-                  >
-                    <Share2 className="w-4 h-4 text-slate-300" />
-                    <span>Share project</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTopDotsOpen(false);
-                      setExportModalOpen(true);
-                    }}
-                    className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
-                  >
-                    <Download className="w-4 h-4 text-[#00f076]" />
-                    <span>Export video</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTopDotsOpen(false);
-                      onOpenProModal();
-                    }}
-                    className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center justify-between cursor-pointer"
-                  >
-                    <span className="flex items-center gap-3">
-                      <Users className="w-4 h-4 text-slate-300" />
-                      <span>Collaborate (real time)</span>
-                    </span>
-                    <span className="px-1.5 py-0.5 rounded bg-[#7c4dff] text-[9px] font-bold">PRO</span>
-                  </button>
-
-                  {selectedLayer && (
-                    <>
-                      <div className="my-1 border-t border-white/10" />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          updateSelectedLayer({ flipX: !selectedLayer.flipX });
-                          setTopDotsOpen(false);
-                        }}
-                        className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
-                      >
-                        <FlipHorizontal className="w-4 h-4 text-slate-300" />
-                        <span>Flip Horizontally</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          updateSelectedLayer({ flipY: !selectedLayer.flipY });
-                          setTopDotsOpen(false);
-                        }}
-                        className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
-                      >
-                        <FlipVertical className="w-4 h-4 text-slate-300" />
-                        <span>Flip Vertically</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          updateSelectedLayer({
-                            x: 0,
-                            y: 0,
-                            width: project.width,
-                            height: project.height,
-                            scale: 1,
-                          });
-                          setTopDotsOpen(false);
-                        }}
-                        className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
-                      >
-                        <Maximize2 className="w-4 h-4 text-slate-300" />
-                        <span>Fit to Composition Area</span>
-                      </button>
-                    </>
-                  )}
-
-                  <div className="my-1 border-t border-white/10" />
-                  <button
-                    type="button"
-                    onClick={() =>
-                      commitProject({
-                        ...project,
-                        magneticSnapping: !(project.magneticSnapping ?? true),
-                      })
-                    }
-                    className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center justify-between cursor-pointer"
-                  >
-                    <span className="flex items-center gap-3">
-                      <Magnet className="w-4 h-4 text-slate-300" />
-                      <span>Magnetic Snapping</span>
-                    </span>
-                    <span
-                      className={`w-9 h-5 rounded-full transition-colors flex items-center px-0.5 ${
-                        (project.magneticSnapping ?? true) ? 'bg-[#00f076]' : 'bg-slate-600'
-                      }`}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTopDotsOpen(false);
+                        onOpenProjectSettings();
+                      }}
+                      className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
                     >
+                      <Settings className="w-4 h-4 text-slate-300" />
+                      <span>Composition settings</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTopDotsOpen(false);
+                        onToast('Project share link copied to clipboard');
+                      }}
+                      className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
+                    >
+                      <Share2 className="w-4 h-4 text-slate-300" />
+                      <span>Share project</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTopDotsOpen(false);
+                        setExportModalOpen(true);
+                      }}
+                      className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
+                    >
+                      <Download className="w-4 h-4 text-[#00f076]" />
+                      <span>Export video</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTopDotsOpen(false);
+                        onOpenProModal();
+                      }}
+                      className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center justify-between cursor-pointer"
+                    >
+                      <span className="flex items-center gap-3">
+                        <Users className="w-4 h-4 text-slate-300" />
+                        <span>Collaborate (real time)</span>
+                      </span>
+                      <span className="px-1.5 py-0.5 rounded bg-[#7c4dff] text-[9px] font-bold">PRO</span>
+                    </button>
+
+                    {selectedLayer && (
+                      <>
+                        <div className="my-1 border-t border-white/10" />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateSelectedLayer({ flipX: !selectedLayer.flipX });
+                            setTopDotsOpen(false);
+                          }}
+                          className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
+                        >
+                          <FlipHorizontal className="w-4 h-4 text-slate-300" />
+                          <span>Flip Horizontally</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateSelectedLayer({ flipY: !selectedLayer.flipY });
+                            setTopDotsOpen(false);
+                          }}
+                          className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
+                        >
+                          <FlipVertical className="w-4 h-4 text-slate-300" />
+                          <span>Flip Vertically</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateSelectedLayer({
+                              x: 0,
+                              y: 0,
+                              width: project.width,
+                              height: project.height,
+                              scale: 1,
+                            });
+                            setTopDotsOpen(false);
+                          }}
+                          className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
+                        >
+                          <Maximize2 className="w-4 h-4 text-slate-300" />
+                          <span>Fit to Composition Area</span>
+                        </button>
+                      </>
+                    )}
+
+                    <div className="my-1 border-t border-white/10" />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        commitProject({
+                          ...project,
+                          magneticSnapping: !(project.magneticSnapping ?? true),
+                        })
+                      }
+                      className="w-full px-4 py-2.5 text-left text-xs text-white hover:bg-white/10 flex items-center justify-between cursor-pointer"
+                    >
+                      <span className="flex items-center gap-3">
+                        <Magnet className="w-4 h-4 text-slate-300" />
+                        <span>Magnetic Snapping</span>
+                      </span>
                       <span
-                        className={`w-4 h-4 rounded-full bg-white transition-transform ${
-                          (project.magneticSnapping ?? true) ? 'translate-x-4' : 'translate-x-0'
+                        className={`w-9 h-5 rounded-full transition-colors flex items-center px-0.5 ${
+                          (project.magneticSnapping ?? true) ? 'bg-[#00f076]' : 'bg-slate-600'
                         }`}
-                      />
-                    </span>
-                  </button>
-                </div>
-              )}
+                      >
+                        <span
+                          className={`w-4 h-4 rounded-full bg-white transition-transform ${
+                            (project.magneticSnapping ?? true) ? 'translate-x-4' : 'translate-x-0'
+                          }`}
+                        />
+                      </span>
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
-        </header>
+        </motion.header>
       )}
+      </AnimatePresence>
 
       {/* Main Preview Canvas Stage */}
       <div
@@ -1059,15 +1108,30 @@ export function EditorView({
         } min-h-[190px]`}
       >
         {/* Keyframe Helper Banner (Video 00:40) */}
-        {keyframeBanner && (
-          <div className="absolute top-3 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-2xl bg-[#161923]/95 border border-white/15 text-xs font-semibold text-white text-center shadow-2xl max-w-[90%]">
-            {keyframeBanner}
-          </div>
-        )}
+        <AnimatePresence>
+          {keyframeBanner && (
+            <motion.div
+              initial={{ opacity: 0, y: -12, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -12, scale: 0.96 }}
+              transition={{ duration: 0.18 }}
+              className="absolute top-3 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-2xl bg-[#161923]/95 border border-white/15 text-xs font-semibold text-white text-center shadow-2xl max-w-[90%]"
+            >
+              {keyframeBanner}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Draw Mode Floating Banner */}
-        {drawMode && (
-          <div className="absolute top-3 left-3 z-30 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#141726]/95 border border-[#00f076]">
+        <AnimatePresence>
+          {drawMode && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.16 }}
+              className="absolute top-3 left-3 z-30 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#141726]/95 border border-[#00f076]"
+            >
             <span className="text-xs font-bold text-[#00f076]">Draw on Canvas</span>
             {['#00f076', '#ffffff', '#7c4dff', '#ef4444', '#38bdf8'].map((c) => (
               <button
@@ -1090,8 +1154,9 @@ export function EditorView({
             >
               Done
             </button>
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Top-Right Nova Dropdown */}
         <div className="absolute top-2.5 right-3 z-30">
@@ -1105,68 +1170,76 @@ export function EditorView({
             <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
           </button>
 
-          {novaMenuOpen && (
-            <div className="absolute right-0 top-10 z-50 w-56 py-2 rounded-2xl bg-[#1f1f24] border border-white/10 shadow-2xl">
-              <button
-                type="button"
-                onClick={() => setZoomPercent((z) => Math.max(40, z - 20))}
-                className="w-full px-4 py-2.5 text-left text-sm text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
+          <AnimatePresence>
+            {novaMenuOpen && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.94, y: -6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.94, y: -6 }}
+                transition={{ duration: 0.14 }}
+                className="absolute right-0 top-10 z-50 w-56 py-2 rounded-2xl bg-[#1f1f24] border border-white/10 shadow-2xl origin-top-right"
               >
-                <ZoomOut className="w-4 h-4 text-slate-300" />
-                <span>Zoom out · {zoomPercent}%</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setZoomPercent((z) => Math.min(200, z + 20))}
-                className="w-full px-4 py-2.5 text-left text-sm text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
-              >
-                <ZoomIn className="w-4 h-4 text-slate-300" />
-                <span>Zoom in</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setZoomPercent(100);
-                  setNovaMenuOpen(false);
-                }}
-                className="w-full px-4 py-2.5 text-left text-sm text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
-              >
-                <Maximize2 className="w-4 h-4 text-slate-300" />
-                <span>Fit (100%)</span>
-              </button>
-              <div className="my-1.5 border-t border-white/10" />
-              <button
-                type="button"
-                onClick={() => {
-                  setRuleOfThirds((r) => !r);
-                  setNovaMenuOpen(false);
-                }}
-                className="w-full px-4 py-2.5 text-left text-sm text-white hover:bg-white/10 flex items-center justify-between cursor-pointer"
-              >
-                <span className="flex items-center gap-3">
-                  <Grid3X3 className="w-4 h-4 text-slate-300" />
-                  <span>Rule of thirds grid</span>
-                </span>
-                {ruleOfThirds && <Check className="w-4 h-4 text-[#00f076]" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSaveFrame('png')}
-                className="w-full px-4 py-2.5 text-left text-sm text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
-              >
-                <ImageIcon className="w-4 h-4 text-slate-300" />
-                <span>Save frame (PNG)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSaveFrame('jpeg')}
-                className="w-full px-4 py-2.5 text-left text-sm text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
-              >
-                <ImageIcon className="w-4 h-4 text-slate-300" />
-                <span>Save frame (JPEG)</span>
-              </button>
-            </div>
-          )}
+                <button
+                  type="button"
+                  onClick={() => setZoomPercent((z) => Math.max(40, z - 20))}
+                  className="w-full px-4 py-2.5 text-left text-sm text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
+                >
+                  <ZoomOut className="w-4 h-4 text-slate-300" />
+                  <span>Zoom out · {zoomPercent}%</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setZoomPercent((z) => Math.min(200, z + 20))}
+                  className="w-full px-4 py-2.5 text-left text-sm text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
+                >
+                  <ZoomIn className="w-4 h-4 text-slate-300" />
+                  <span>Zoom in</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setZoomPercent(100);
+                    setNovaMenuOpen(false);
+                  }}
+                  className="w-full px-4 py-2.5 text-left text-sm text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
+                >
+                  <Maximize2 className="w-4 h-4 text-slate-300" />
+                  <span>Fit (100%)</span>
+                </button>
+                <div className="my-1.5 border-t border-white/10" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRuleOfThirds((r) => !r);
+                    setNovaMenuOpen(false);
+                  }}
+                  className="w-full px-4 py-2.5 text-left text-sm text-white hover:bg-white/10 flex items-center justify-between cursor-pointer"
+                >
+                  <span className="flex items-center gap-3">
+                    <Grid3X3 className="w-4 h-4 text-slate-300" />
+                    <span>Rule of thirds grid</span>
+                  </span>
+                  {ruleOfThirds && <Check className="w-4 h-4 text-[#00f076]" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSaveFrame('png')}
+                  className="w-full px-4 py-2.5 text-left text-sm text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
+                >
+                  <ImageIcon className="w-4 h-4 text-slate-300" />
+                  <span>Save frame (PNG)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSaveFrame('jpeg')}
+                  className="w-full px-4 py-2.5 text-left text-sm text-white hover:bg-white/10 flex items-center gap-3 cursor-pointer"
+                >
+                  <ImageIcon className="w-4 h-4 text-slate-300" />
+                  <span>Save frame (JPEG)</span>
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Composition Frame with White Corner Brackets */}
@@ -1196,16 +1269,22 @@ export function EditorView({
         </div>
 
         {/* Video 00:10-00:35 Green Floating "Edit text" Pill on Canvas */}
-        {selectedLayer?.type === 'text' && !inlineTextEdit && (
-          <button
-            type="button"
-            onClick={() => setInlineTextEdit(true)}
-            className="absolute bottom-3 left-3 z-30 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#00f076] hover:brightness-110 active:scale-95 text-[#051a0f] text-xs font-extrabold shadow-[0_6px_20px_rgba(0,240,118,0.45)] transition-all cursor-pointer"
-          >
-            <PenLine className="w-3.5 h-3.5" />
-            <span>Edit text</span>
-          </button>
-        )}
+        <AnimatePresence>
+          {selectedLayer?.type === 'text' && !inlineTextEdit && (
+            <motion.button
+              type="button"
+              initial={{ opacity: 0, scale: 0.88, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.88, y: 8 }}
+              transition={{ type: 'spring', damping: 24, stiffness: 360 }}
+              onClick={() => setInlineTextEdit(true)}
+              className="absolute bottom-3 left-3 z-30 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#00f076] hover:brightness-110 active:scale-95 text-[#051a0f] text-xs font-extrabold shadow-[0_6px_20px_rgba(0,240,118,0.45)] cursor-pointer"
+            >
+              <PenLine className="w-3.5 h-3.5" />
+              <span>Edit text</span>
+            </motion.button>
+          )}
+        </AnimatePresence>
 
         {/* Bottom-right Preview Quality Indicator */}
         <button
@@ -1644,173 +1723,209 @@ export function EditorView({
       />
 
       {/* AI Tools Modal */}
-      {aiModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setAiModalOpen(false);
-          }}
-        >
-          <div className="w-full max-w-md bg-[#141726] rounded-t-3xl sm:rounded-3xl border border-white/10 p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Wand2 className="w-4 h-4 text-[#7c4dff]" />
-                <span>AI Studio Tools</span>
-              </h3>
+      <AnimatePresence>
+        {aiModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setAiModalOpen(false);
+            }}
+          >
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 30, stiffness: 360 }}
+              className="w-full max-w-md bg-[#141726] rounded-t-3xl sm:rounded-3xl border border-white/10 p-5 space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold text-white flex items-center gap-2">
+                  <Wand2 className="w-4 h-4 text-[#7c4dff]" />
+                  <span>AI Studio Tools</span>
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setAiModalOpen(false)}
+                  className="p-1.5 rounded-full bg-white/10 text-slate-300 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
               <button
                 type="button"
-                onClick={() => setAiModalOpen(false)}
-                className="p-1.5 rounded-full bg-white/10 text-slate-300 cursor-pointer"
+                onClick={() => {
+                  setAiModalOpen(false);
+                  generateAutoCaptions();
+                }}
+                className="w-full p-3.5 rounded-2xl bg-[#1b1f33] hover:bg-[#232842] text-left cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <div className="text-sm font-bold text-white">Auto Kinetic Captions</div>
+                <div className="text-xs text-slate-400 mt-0.5">
+                  Generates timed animated typography layers at playhead.
+                </div>
               </button>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setAiModalOpen(false);
-                generateAutoCaptions();
-              }}
-              className="w-full p-3.5 rounded-2xl bg-[#1b1f33] hover:bg-[#232842] text-left cursor-pointer"
-            >
-              <div className="text-sm font-bold text-white">Auto Kinetic Captions</div>
-              <div className="text-xs text-slate-400 mt-0.5">
-                Generates timed animated typography layers at playhead.
-              </div>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setUpscaled(true);
-                setAiModalOpen(false);
-                onToast('AI Super-Resolution & Contrast applied');
-              }}
-              className="w-full p-3.5 rounded-2xl bg-[#1b1f33] hover:bg-[#232842] text-left cursor-pointer"
-            >
-              <div className="text-sm font-bold text-white">AI HD Upscale</div>
-              <div className="text-xs text-slate-400 mt-0.5">
-                Enhances edge crispness and dynamic contrast across canvas.
-              </div>
-            </button>
-          </div>
-        </div>
-      )}
+              <button
+                type="button"
+                onClick={() => {
+                  setUpscaled(true);
+                  setAiModalOpen(false);
+                  onToast('AI Super-Resolution & Contrast applied');
+                }}
+                className="w-full p-3.5 rounded-2xl bg-[#1b1f33] hover:bg-[#232842] text-left cursor-pointer"
+              >
+                <div className="text-sm font-bold text-white">AI HD Upscale</div>
+                <div className="text-xs text-slate-400 mt-0.5">
+                  Enhances edge crispness and dynamic contrast across canvas.
+                </div>
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* NovaVision Stock Library Modal */}
-      {libraryModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setLibraryModalOpen(false);
-          }}
-        >
-          <div className="w-full max-w-md bg-[#141726] rounded-t-3xl sm:rounded-3xl border border-white/10 p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white">NovaVision Library</h3>
-              <button
-                type="button"
-                onClick={() => setLibraryModalOpen(false)}
-                className="p-1.5 rounded-full bg-white/10 text-slate-300 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="grid grid-cols-3 gap-2.5">
-              {getSampleMediaAssets().map((asset) => (
+      <AnimatePresence>
+        {libraryModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setLibraryModalOpen(false);
+            }}
+          >
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 30, stiffness: 360 }}
+              className="w-full max-w-md bg-[#141726] rounded-t-3xl sm:rounded-3xl border border-white/10 p-5 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold text-white">NovaVision Library</h3>
                 <button
-                  key={asset.id}
                   type="button"
-                  onClick={() => {
-                    handleAddLayer({
-                      id: `layer-${Date.now()}`,
-                      name: asset.name,
-                      type: 'image',
-                      src: asset.src,
-                      visible: true,
-                      locked: false,
-                      startTime: Number(playheadTime.toFixed(2)),
-                      duration: 4,
-                      x: 0,
-                      y: 0,
-                      width: Math.round(project.width * 0.85),
-                      height: Math.round(project.height * 0.85),
-                      scale: 1,
-                      rotation: 0,
-                      opacity: 100,
-                      blendMode: 'normal',
-                      speed: 1,
-                      volume: 100,
-                      effects: [],
-                      keyframes: [],
-                    });
-                    setLibraryModalOpen(false);
-                  }}
-                  className="aspect-square rounded-xl overflow-hidden border border-white/10 hover:border-[#00f076] cursor-pointer"
+                  onClick={() => setLibraryModalOpen(false)}
+                  className="p-1.5 rounded-full bg-white/10 text-slate-300 cursor-pointer"
                 >
-                  <img
-                    src={asset.src}
-                    alt={asset.name}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
-                  />
+                  <X className="w-4 h-4" />
                 </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+              </div>
+              <div className="grid grid-cols-3 gap-2.5">
+                {getSampleMediaAssets().map((asset) => (
+                  <button
+                    key={asset.id}
+                    type="button"
+                    onClick={() => {
+                      handleAddLayer({
+                        id: `layer-${Date.now()}`,
+                        name: asset.name,
+                        type: 'image',
+                        src: asset.src,
+                        visible: true,
+                        locked: false,
+                        startTime: Number(playheadTime.toFixed(2)),
+                        duration: 4,
+                        x: 0,
+                        y: 0,
+                        width: Math.round(project.width * 0.85),
+                        height: Math.round(project.height * 0.85),
+                        scale: 1,
+                        rotation: 0,
+                        opacity: 100,
+                        blendMode: 'normal',
+                        speed: 1,
+                        volume: 100,
+                        effects: [],
+                        keyframes: [],
+                      });
+                      setLibraryModalOpen(false);
+                    }}
+                    className="aspect-square rounded-xl overflow-hidden border border-white/10 hover:border-[#00f076] cursor-pointer"
+                  >
+                    <img
+                      src={asset.src}
+                      alt={asset.name}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Export Modal */}
-      {exportModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !exportingVideo) setExportModalOpen(false);
-          }}
-        >
-          <div className="w-full max-w-md bg-[#141726] rounded-t-3xl sm:rounded-3xl border border-white/10 p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white">Export Composition</h3>
-              <button
-                type="button"
-                disabled={exportingVideo}
-                onClick={() => setExportModalOpen(false)}
-                className="p-1.5 rounded-full bg-white/10 text-slate-300 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-3.5 rounded-2xl bg-[#0e101b] text-xs text-slate-300 font-mono-tabular space-y-1">
-              <div>
-                Resolution: {project.width} × {project.height} ({project.resolution})
+      <AnimatePresence>
+        {exportModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !exportingVideo) setExportModalOpen(false);
+            }}
+          >
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 30, stiffness: 360 }}
+              className="w-full max-w-md bg-[#141726] rounded-t-3xl sm:rounded-3xl border border-white/10 p-5 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-bold text-white">Export Composition</h3>
+                <button
+                  type="button"
+                  disabled={exportingVideo}
+                  onClick={() => setExportModalOpen(false)}
+                  className="p-1.5 rounded-full bg-white/10 text-slate-300 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              <div>Frame Rate: {project.fps} fps</div>
-              <div>Layers: {project.layers.length}</div>
-            </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                disabled={exportingVideo}
-                onClick={() => {
-                  handleSaveFrame('png');
-                  setExportModalOpen(false);
-                }}
-                className="py-3 rounded-xl bg-[#1c2033] hover:bg-[#252b44] text-white text-sm font-semibold cursor-pointer"
-              >
-                Save Frame (PNG)
-              </button>
-              <button
-                type="button"
-                disabled={exportingVideo}
-                onClick={handleExportVideo}
-                className="py-3 rounded-xl bg-[#00f076] hover:brightness-110 text-[#051a0f] text-sm font-bold cursor-pointer"
-              >
-                {exportingVideo ? 'Rendering...' : 'Export Video (WebM)'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+              <div className="p-3.5 rounded-2xl bg-[#0e101b] text-xs text-slate-300 font-mono-tabular space-y-1">
+                <div>
+                  Resolution: {project.width} × {project.height} ({project.resolution})
+                </div>
+                <div>Frame Rate: {project.fps} fps</div>
+                <div>Layers: {project.layers.length}</div>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  disabled={exportingVideo}
+                  onClick={() => {
+                    handleSaveFrame('png');
+                    setExportModalOpen(false);
+                  }}
+                  className="py-3 rounded-xl bg-[#1c2033] hover:bg-[#252b44] text-white text-sm font-semibold cursor-pointer"
+                >
+                  Save Frame (PNG)
+                </button>
+                <button
+                  type="button"
+                  disabled={exportingVideo}
+                  onClick={handleExportVideo}
+                  className="py-3 rounded-xl bg-[#00f076] hover:brightness-110 text-[#051a0f] text-sm font-bold cursor-pointer"
+                >
+                  {exportingVideo ? 'Rendering...' : 'Export Video (WebM)'}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

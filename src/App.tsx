@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { Diamond, Sparkles, X, Check, Wand2, Captions, Zap } from 'lucide-react';
 import {
   AppTab,
@@ -468,150 +469,182 @@ export default function App() {
       />
 
       {/* AI Lab Modal (from Home AI Lab card) */}
-      {aiLabModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setAiLabModalOpen(false);
-          }}
-        >
-          <div className="w-full max-w-md bg-[#141726] rounded-t-3xl sm:rounded-3xl border border-white/10 p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#7c4dff]/20 flex items-center justify-center text-[#a78bfa]">
-                  <Sparkles className="w-5 h-5" />
+      <AnimatePresence>
+        {aiLabModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setAiLabModalOpen(false);
+            }}
+          >
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 30, stiffness: 360 }}
+              className="w-full max-w-md bg-[#141726] rounded-t-3xl sm:rounded-3xl border border-white/10 p-5 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#7c4dff]/20 flex items-center justify-center text-[#a78bfa]">
+                    <Sparkles className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-white">AI Lab</h3>
+                    <p className="text-xs text-slate-400">Advanced motion &amp; edit assistants</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-white">AI Lab</h3>
-                  <p className="text-xs text-slate-400">Advanced motion &amp; edit assistants</p>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setAiLabModalOpen(false)}
+                  className="p-2 rounded-full bg-white/10 text-slate-300 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setAiLabModalOpen(false)}
-                className="p-2 rounded-full bg-white/10 text-slate-300 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
 
-            <div className="space-y-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setAiLabModalOpen(false);
-                  if (projects[0]) setActiveProjectId(projects[0].id);
-                  else handleOpenCreateSheet();
-                  showToast('Opened Studio — tap Captions to auto-generate');
-                }}
-                className="w-full p-4 rounded-2xl bg-[#1b1f33] hover:bg-[#232842] flex items-center gap-3.5 text-left cursor-pointer"
-              >
-                <Captions className="w-5 h-5 text-[#00f076] shrink-0" />
-                <div>
-                  <div className="text-sm font-bold text-white">Kinetic Auto Captions</div>
-                  <div className="text-xs text-slate-400">Sync bold animated typography to your timeline</div>
-                </div>
-              </button>
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAiLabModalOpen(false);
+                    if (projects[0]) setActiveProjectId(projects[0].id);
+                    else handleOpenCreateSheet();
+                    showToast('Opened Studio — tap Captions to auto-generate');
+                  }}
+                  className="w-full p-4 rounded-2xl bg-[#1b1f33] hover:bg-[#232842] flex items-center gap-3.5 text-left cursor-pointer"
+                >
+                  <Captions className="w-5 h-5 text-[#00f076] shrink-0" />
+                  <div>
+                    <div className="text-sm font-bold text-white">Kinetic Auto Captions</div>
+                    <div className="text-xs text-slate-400">Sync bold animated typography to your timeline</div>
+                  </div>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setAiLabModalOpen(false);
-                  if (projects[0]) setActiveProjectId(projects[0].id);
-                  else handleOpenCreateSheet();
-                  showToast('Opened Studio — tap Upscale to enhance clarity');
-                }}
-                className="w-full p-4 rounded-2xl bg-[#1b1f33] hover:bg-[#232842] flex items-center gap-3.5 text-left cursor-pointer"
-              >
-                <Zap className="w-5 h-5 text-[#38bdf8] shrink-0" />
-                <div>
-                  <div className="text-sm font-bold text-white">HD Super Upscale</div>
-                  <div className="text-xs text-slate-400">Boost sharpness and micro-contrast in real time</div>
-                </div>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAiLabModalOpen(false);
+                    if (projects[0]) setActiveProjectId(projects[0].id);
+                    else handleOpenCreateSheet();
+                    showToast('Opened Studio — tap Upscale to enhance clarity');
+                  }}
+                  className="w-full p-4 rounded-2xl bg-[#1b1f33] hover:bg-[#232842] flex items-center gap-3.5 text-left cursor-pointer"
+                >
+                  <Zap className="w-5 h-5 text-[#38bdf8] shrink-0" />
+                  <div>
+                    <div className="text-sm font-bold text-white">HD Super Upscale</div>
+                    <div className="text-xs text-slate-400">Boost sharpness and micro-contrast in real time</div>
+                  </div>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setAiLabModalOpen(false);
-                  setActiveTab('presets');
-                }}
-                className="w-full p-4 rounded-2xl bg-[#1b1f33] hover:bg-[#232842] flex items-center gap-3.5 text-left cursor-pointer"
-              >
-                <Wand2 className="w-5 h-5 text-[#a78bfa] shrink-0" />
-                <div>
-                  <div className="text-sm font-bold text-white">Preset Motion Matcher</div>
-                  <div className="text-xs text-slate-400">Browse 3,531 shakes, transitions, and CCs</div>
-                </div>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAiLabModalOpen(false);
+                    setActiveTab('presets');
+                  }}
+                  className="w-full p-4 rounded-2xl bg-[#1b1f33] hover:bg-[#232842] flex items-center gap-3.5 text-left cursor-pointer"
+                >
+                  <Wand2 className="w-5 h-5 text-[#a78bfa] shrink-0" />
+                  <div>
+                    <div className="text-sm font-bold text-white">Preset Motion Matcher</div>
+                    <div className="text-xs text-slate-400">Browse 3,531 shakes, transitions, and CCs</div>
+                  </div>
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Nova PRO Modal */}
-      {proModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setProModalOpen(false);
-          }}
-        >
-          <div className="w-full max-w-md bg-[#141726] rounded-t-3xl sm:rounded-3xl border border-[#7c4dff]/40 p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <Diamond className="w-6 h-6 text-[#7c4dff]" fill="currentColor" />
-                <h3 className="text-xl font-extrabold text-white">Nova Editor PRO</h3>
+      <AnimatePresence>
+        {proModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setProModalOpen(false);
+            }}
+          >
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 30, stiffness: 360 }}
+              className="w-full max-w-md bg-[#141726] rounded-t-3xl sm:rounded-3xl border border-[#7c4dff]/40 p-6 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <Diamond className="w-6 h-6 text-[#7c4dff]" fill="currentColor" />
+                  <h3 className="text-xl font-extrabold text-white">Nova Editor PRO</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setProModalOpen(false)}
+                  className="p-2 rounded-full bg-white/10 text-slate-300 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
+
+              <p className="text-sm text-slate-300">
+                Unlock Live Collaboration Rooms, 4K 120fps exports, unlimited cloud preset packs, and priority AI Lab credits.
+              </p>
+
+              <ul className="space-y-2 text-xs text-slate-300">
+                <li className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-[#00f076]" />
+                  <span>Create Live Collaboration Rooms (guests join free)</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-[#00f076]" />
+                  <span>2160p (4K) &amp; 120fps hardware-accelerated export</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-[#00f076]" />
+                  <span>All 3,531 community shakes, CCs &amp; 3D rigs</span>
+                </li>
+              </ul>
+
               <button
                 type="button"
-                onClick={() => setProModalOpen(false)}
-                className="p-2 rounded-full bg-white/10 text-slate-300 cursor-pointer"
+                onClick={() => {
+                  setProfile((p) => ({ ...p, plan: 'PRO', credits: p.credits + 100 }));
+                  setProModalOpen(false);
+                  showToast('Activated Nova PRO preview mode (+100 Credits)');
+                }}
+                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#7c4dff] to-[#a855f7] hover:brightness-110 text-white font-bold text-sm cursor-pointer shadow-lg"
               >
-                <X className="w-4 h-4" />
+                {profile.plan === 'PRO' ? 'PRO Active' : 'Unlock PRO Preview'}
               </button>
-            </div>
-
-            <p className="text-sm text-slate-300">
-              Unlock Live Collaboration Rooms, 4K 120fps exports, unlimited cloud preset packs, and priority AI Lab credits.
-            </p>
-
-            <ul className="space-y-2 text-xs text-slate-300">
-              <li className="flex items-center gap-2">
-                <Check className="w-4 h-4 text-[#00f076]" />
-                <span>Create Live Collaboration Rooms (guests join free)</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Check className="w-4 h-4 text-[#00f076]" />
-                <span>2160p (4K) &amp; 120fps hardware-accelerated export</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Check className="w-4 h-4 text-[#00f076]" />
-                <span>All 3,531 community shakes, CCs &amp; 3D rigs</span>
-              </li>
-            </ul>
-
-            <button
-              type="button"
-              onClick={() => {
-                setProfile((p) => ({ ...p, plan: 'PRO', credits: p.credits + 100 }));
-                setProModalOpen(false);
-                showToast('Activated Nova PRO preview mode (+100 Credits)');
-              }}
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#7c4dff] to-[#a855f7] hover:brightness-110 text-white font-bold text-sm cursor-pointer shadow-lg"
-            >
-              {profile.plan === 'PRO' ? 'PRO Active' : 'Unlock PRO Preview'}
-            </button>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Subtle Floating Toast */}
-      {toastMsg && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#191b24]/95 border border-white/15 text-xs font-medium text-white shadow-2xl whitespace-nowrap pointer-events-none">
-          {toastMsg}
-        </div>
-      )}
+      <AnimatePresence>
+        {toastMsg && (
+          <motion.div
+            initial={{ opacity: 0, y: 12, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.94 }}
+            transition={{ duration: 0.16 }}
+            className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#191b24]/95 border border-white/15 text-xs font-medium text-white shadow-2xl whitespace-nowrap pointer-events-none"
+          >
+            {toastMsg}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

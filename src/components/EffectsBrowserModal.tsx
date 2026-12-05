@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { ArrowLeft, Search, X, Plus } from 'lucide-react';
 
 interface EffectsBrowserModalProps {
@@ -188,7 +189,12 @@ export function EffectsBrowserModal({
   const activeCategoryObj = EFFECT_CATEGORIES.find((c) => c.id === selectedCat);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0b0c12] flex flex-col">
+    <motion.div
+      initial={{ y: 36, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ type: 'spring', damping: 28, stiffness: 340 }}
+      className="fixed inset-0 z-50 bg-[#0b0c12] flex flex-col"
+    >
       {/* Top Bar (Video 00:33) */}
       <header className="h-14 px-3 bg-[#10121e] border-b border-white/[0.06] flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
@@ -303,6 +309,6 @@ export function EffectsBrowserModal({
           </div>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }

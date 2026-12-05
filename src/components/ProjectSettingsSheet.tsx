@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { X, Pencil, ChevronDown, Minus, Plus, Lock, Users, Check } from 'lucide-react';
 import {
   AspectRatioKey,
@@ -124,8 +125,6 @@ export function ProjectSettingsSheet({
     }
   }, [open, mode, initialProject, defaultName]);
 
-  if (!open) return null;
-
   const dims = computeDimensions(aspectRatio, resolution, customWidth, customHeight);
   const resLabel = RESOLUTIONS.find((r) => r.key === resolution)?.label ?? '1080p (FHD)';
   const currentBgMeta = BACKGROUNDS.find((b) => b.key === background) ?? BACKGROUNDS[0];
@@ -144,15 +143,27 @@ export function ProjectSettingsSheet({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/70 backdrop-blur-sm"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="relative w-full max-w-lg bg-[#141726] rounded-t-3xl md:rounded-3xl border border-white/[0.08] shadow-2xl max-h-[92dvh] overflow-y-auto px-5 pt-3 pb-7">
-        {/* Drag Handle */}
-        <div className="w-11 h-1.5 bg-white/25 rounded-full mx-auto mb-4" />
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/70 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+        >
+          <motion.div
+            initial={{ y: '100%', opacity: 0.6 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: '100%', opacity: 0.6 }}
+            transition={{ type: 'spring', damping: 30, stiffness: 350 }}
+            className="relative w-full max-w-lg bg-[#141726] rounded-t-3xl md:rounded-3xl border border-white/[0.08] shadow-2xl max-h-[92dvh] overflow-y-auto px-5 pt-3 pb-7"
+          >
+            {/* Drag Handle */}
+            <div className="w-11 h-1.5 bg-white/25 rounded-full mx-auto mb-4" />
 
         {/* PROJECT / ELEMENT Segmented Header */}
         <div className="grid grid-cols-2 p-1 rounded-2xl bg-[#0e101b] border border-white/[0.05] mb-5">
@@ -275,32 +286,42 @@ export function ProjectSettingsSheet({
               <span>Custom size</span>
             </button>
 
-            {showCustomSize && (
-              <div className="grid grid-cols-2 gap-3 p-3 rounded-2xl bg-[#10121e] border border-white/[0.06]">
-                <div>
-                  <label className="block text-[11px] text-slate-400 mb-1">Width (px)</label>
-                  <input
-                    type="number"
-                    min={120}
-                    max={4096}
-                    value={customWidth}
-                    onChange={(e) => setCustomWidth(Math.max(120, Number(e.target.value) || 1080))}
-                    className="w-full px-3 py-2 rounded-xl bg-[#191d2f] text-white text-sm font-mono-tabular focus:outline-none focus:ring-1 focus:ring-[#00f076]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] text-slate-400 mb-1">Height (px)</label>
-                  <input
-                    type="number"
-                    min={120}
-                    max={4096}
-                    value={customHeight}
-                    onChange={(e) => setCustomHeight(Math.max(120, Number(e.target.value) || 1920))}
-                    className="w-full px-3 py-2 rounded-xl bg-[#191d2f] text-white text-sm font-mono-tabular focus:outline-none focus:ring-1 focus:ring-[#00f076]"
-                  />
-                </div>
-              </div>
-            )}
+            <AnimatePresence initial={false}>
+              {showCustomSize && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="overflow-hidden"
+                >
+                  <div className="grid grid-cols-2 gap-3 p-3 rounded-2xl bg-[#10121e] border border-white/[0.06]">
+                    <div>
+                      <label className="block text-[11px] text-slate-400 mb-1">Width (px)</label>
+                      <input
+                        type="number"
+                        min={120}
+                        max={4096}
+                        value={customWidth}
+                        onChange={(e) => setCustomWidth(Math.max(120, Number(e.target.value) || 1080))}
+                        className="w-full px-3 py-2 rounded-xl bg-[#191d2f] text-white text-sm font-mono-tabular focus:outline-none focus:ring-1 focus:ring-[#00f076]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-slate-400 mb-1">Height (px)</label>
+                      <input
+                        type="number"
+                        min={120}
+                        max={4096}
+                        value={customHeight}
+                        onChange={(e) => setCustomHeight(Math.max(120, Number(e.target.value) || 1920))}
+                        className="w-full px-3 py-2 rounded-xl bg-[#191d2f] text-white text-sm font-mono-tabular focus:outline-none focus:ring-1 focus:ring-[#00f076]"
+                      />
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Resolution Row */}
             <div className="relative flex items-center justify-between gap-4">
@@ -320,24 +341,32 @@ export function ProjectSettingsSheet({
                 <ChevronDown className="w-4 h-4 text-slate-400" />
               </button>
 
-              {openDropdown === 'res' && (
-                <div className="absolute right-0 top-14 z-30 w-52 py-2 rounded-2xl bg-[#1f1f24] border border-white/10 shadow-2xl">
-                  {RESOLUTIONS.map((r) => (
-                    <button
-                      key={r.key}
-                      type="button"
-                      onClick={() => {
-                        setResolution(r.key);
-                        setOpenDropdown(null);
-                      }}
-                      className="w-full px-4 py-2.5 text-left text-sm text-white hover:bg-white/10 flex items-center justify-between cursor-pointer"
-                    >
-                      <span>{r.label}</span>
-                      {resolution === r.key && <Check className="w-4 h-4 text-[#00f076]" />}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <AnimatePresence>
+                {openDropdown === 'res' && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95, y: -6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95, y: -6 }}
+                    transition={{ duration: 0.14 }}
+                    className="absolute right-0 top-14 z-30 w-52 py-2 rounded-2xl bg-[#1f1f24] border border-white/10 shadow-2xl origin-top-right"
+                  >
+                    {RESOLUTIONS.map((r) => (
+                      <button
+                        key={r.key}
+                        type="button"
+                        onClick={() => {
+                          setResolution(r.key);
+                          setOpenDropdown(null);
+                        }}
+                        className="w-full px-4 py-2.5 text-left text-sm text-white hover:bg-white/10 flex items-center justify-between cursor-pointer"
+                      >
+                        <span>{r.label}</span>
+                        {resolution === r.key && <Check className="w-4 h-4 text-[#00f076]" />}
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Frames per second Row */}
@@ -354,24 +383,32 @@ export function ProjectSettingsSheet({
                 </button>
               </div>
 
-              {openDropdown === 'fps' && (
-                <div className="absolute right-0 top-12 z-30 w-52 max-h-72 overflow-y-auto py-2 rounded-2xl bg-[#1f1f24] border border-white/10 shadow-2xl">
-                  {FPS_OPTIONS.map((opt) => (
-                    <button
-                      key={opt}
-                      type="button"
-                      onClick={() => {
-                        setFps(opt);
-                        setOpenDropdown(null);
-                      }}
-                      className="w-full px-4 py-2.5 text-left text-sm text-white hover:bg-white/10 flex items-center justify-between font-mono-tabular cursor-pointer"
-                    >
-                      <span>{opt} fps</span>
-                      {fps === opt && <Check className="w-4 h-4 text-[#00f076]" />}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <AnimatePresence>
+                {openDropdown === 'fps' && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95, y: -6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95, y: -6 }}
+                    transition={{ duration: 0.14 }}
+                    className="absolute right-0 top-12 z-30 w-52 max-h-72 overflow-y-auto py-2 rounded-2xl bg-[#1f1f24] border border-white/10 shadow-2xl origin-top-right"
+                  >
+                    {FPS_OPTIONS.map((opt) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => {
+                          setFps(opt);
+                          setOpenDropdown(null);
+                        }}
+                        className="w-full px-4 py-2.5 text-left text-sm text-white hover:bg-white/10 flex items-center justify-between font-mono-tabular cursor-pointer"
+                      >
+                        <span>{opt} fps</span>
+                        {fps === opt && <Check className="w-4 h-4 text-[#00f076]" />}
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {/* FPS Green Slider with - / + buttons */}
               <div className="flex items-center gap-3">
@@ -434,41 +471,49 @@ export function ProjectSettingsSheet({
                 <ChevronDown className="w-4 h-4 text-slate-400" />
               </button>
 
-              {openDropdown === 'bg' && (
-                <div className="absolute right-0 bottom-14 z-30 w-52 py-2 rounded-2xl bg-[#1f1f24] border border-white/10 shadow-2xl">
-                  {BACKGROUNDS.map((bg) => (
-                    <button
-                      key={bg.key}
-                      type="button"
-                      onClick={() => {
-                        setBackground(bg.key);
-                        if (bg.key !== 'Custom') setOpenDropdown(null);
-                      }}
-                      className="w-full px-4 py-2.5 text-left text-sm text-white hover:bg-white/10 flex items-center justify-between cursor-pointer"
-                    >
-                      <span className="flex items-center gap-3">
-                        <span
-                          className={`w-5 h-5 rounded-md inline-block ${bg.swatchClass}`}
-                          style={bg.key === 'Custom' ? { backgroundColor: customBgColor } : undefined}
+              <AnimatePresence>
+                {openDropdown === 'bg' && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95, y: 6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95, y: 6 }}
+                    transition={{ duration: 0.14 }}
+                    className="absolute right-0 bottom-14 z-30 w-52 py-2 rounded-2xl bg-[#1f1f24] border border-white/10 shadow-2xl origin-bottom-right"
+                  >
+                    {BACKGROUNDS.map((bg) => (
+                      <button
+                        key={bg.key}
+                        type="button"
+                        onClick={() => {
+                          setBackground(bg.key);
+                          if (bg.key !== 'Custom') setOpenDropdown(null);
+                        }}
+                        className="w-full px-4 py-2.5 text-left text-sm text-white hover:bg-white/10 flex items-center justify-between cursor-pointer"
+                      >
+                        <span className="flex items-center gap-3">
+                          <span
+                            className={`w-5 h-5 rounded-md inline-block ${bg.swatchClass}`}
+                            style={bg.key === 'Custom' ? { backgroundColor: customBgColor } : undefined}
+                          />
+                          <span>{bg.key === 'Custom' ? 'Custom...' : bg.key}</span>
+                        </span>
+                        {background === bg.key && <Check className="w-4 h-4 text-[#00f076]" />}
+                      </button>
+                    ))}
+                    {background === 'Custom' && (
+                      <div className="px-4 pt-2 pb-1 flex items-center justify-between border-t border-white/10 mt-1">
+                        <span className="text-xs text-slate-400">Pick color</span>
+                        <input
+                          type="color"
+                          value={customBgColor}
+                          onChange={(e) => setCustomBgColor(e.target.value)}
+                          className="w-8 h-8 rounded cursor-pointer bg-transparent border-0"
                         />
-                        <span>{bg.key === 'Custom' ? 'Custom...' : bg.key}</span>
-                      </span>
-                      {background === bg.key && <Check className="w-4 h-4 text-[#00f076]" />}
-                    </button>
-                  ))}
-                  {background === 'Custom' && (
-                    <div className="px-4 pt-2 pb-1 flex items-center justify-between border-t border-white/10 mt-1">
-                      <span className="text-xs text-slate-400">Pick color</span>
-                      <input
-                        type="color"
-                        value={customBgColor}
-                        onChange={(e) => setCustomBgColor(e.target.value)}
-                        className="w-8 h-8 rounded cursor-pointer bg-transparent border-0"
-                      />
-                    </div>
-                  )}
-                </div>
-              )}
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Live Collaboration PRO Banner */}
@@ -515,7 +560,9 @@ export function ProjectSettingsSheet({
             </div>
           </div>
         )}
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
