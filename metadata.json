@@ -1,0 +1,6 @@
+{
+  "name": "Nova Editor",
+  "description": "Mobile-first motion graphics and video composition editor with multi-track timeline, keyframe animation, blending modes, and preset effects.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

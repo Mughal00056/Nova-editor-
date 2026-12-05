@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --nova-bg: #0b0c12;
+    --nova-surface: #141622;
+    --nova-surface-elevated: #1b1e2e;
+    --nova-border: rgba(255, 255, 255, 0.08);
+    --nova-purple: #7c4dff;
+    --nova-purple-bright: #8b5cf6;
+    --nova-green: #00f076;
+    --nova-teal: #0e4f5c;
+  }
+
+  html,
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #0b0c12;
+    color: #f8fafc;
+    overscroll-behavior-y: none;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+
+/* Checkerboard for transparent canvas background */
+.bg-checkerboard {
+  background-color: #1a1b22;
+  background-image:
+    linear-gradient(45deg, #262833 25%, transparent 25%),
+    linear-gradient(-45deg, #262833 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #262833 75%),
+    linear-gradient(-45deg, transparent 75%, #262833 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+/* Range input styling for Nova neon green bars */
+input[type='range'].nova-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+input[type='range'].nova-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 6px;
+  height: 36px;
+  border-radius: 999px;
+  background: #00f076;
+  box-shadow: 0 0 12px rgba(0, 240, 118, 0.6);
+}
+input[type='range'].nova-range::-moz-range-thumb {
+  width: 6px;
+  height: 36px;
+  border: none;
+  border-radius: 999px;
+  background: #00f076;
+  box-shadow: 0 0 12px rgba(0, 240, 118, 0.6);
+}
